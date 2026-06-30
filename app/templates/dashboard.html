@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block conteudo %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="p-5 bg-white rounded shadow-sm border">
+            <h1 class="display-6 fw-bold text-dark">Painel de Controle</h1>
+            <p class="text-muted mb-0">Identificado como: <span class="badge bg-dark">{{ current_user.perfil }}</span> |
+                Operador: <strong>{{ current_user.nome }}</strong></p>
+        </div>
+    </div>
+</div>
+
+{% if current_user.perfil in ['Aluno', 'Professor'] %}
+<div class="row">
+    <div class="col-12">
+        <div class="bg-white p-4 rounded shadow-sm border mb-4">
+            <h4 class="fw-bold mb-3">📚 Meus Livros sob Utilização</h4>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Livro</th>
+                            <th>Data do Empréstimo</th>
+                            <th>Prazo de Devolução</th>
+                            <th>Situação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if dados.emprestimos %}
+                        {% for emp in dados.emprestimos %}
+                        <tr>
+                            <td class="fw-bold">{{ emp.livro.titulo }}</td>
+                            <td>{{ emp.data_emprestimo.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ emp.data_devolucao_prevista.strftime('%d/%m/%Y') }}</td>
+                            <td>
+                                {% if emp.status == 'Ativo' and emp.data_devolucao_prevista < dados.hoje %} <span
+                                    class="badge bg-danger">Atrasado</span>
+                                    {% elif emp.status == 'Ativo' %}
+                                    <span class="badge bg-primary">Em posse</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Devolvido</span>
+                                    {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">Você não possui nenhuma movimentação
+                                ativa no momento.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if current_user.perfil == 'Administrador' %}
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="bg-white p-4 rounded shadow-sm border h-100">
+            <h5 class="fw-bold mb-3 text-secondary">📊 Acervo por Categoria</h5>
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Categoria</th>
+                        <th class="text-end">Qtd. Títulos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat, qtd in dados.categorias %}
+                    <tr>
+                        <td>{{ cat }}</td>
+                        <td class="text-end fw-bold">{{ qtd }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="2" class="text-muted">Nenhum livro listado.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="bg-white p-4 rounded shadow-sm border h-100">
+            <h5 class="fw-bold mb-3 text-primary">🔄 Indicadores Gerais</h5>
+            <div class="p-3 bg-light rounded text-center mb-3">
+                <span class="small text-muted d-block text-uppercase">Total de Empréstimos em Circulação</span>
+                <h2 class="display-5 fw-bold text-primary mb-0">{{ dados.ativos_total }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="bg-white p-4 rounded shadow-sm border">
+            <h5 class="fw-bold mb-3 text-danger">⚠️ Usuários com Devolução em Atraso</h5>
+            <div class="table-responsive">
+                <table class="table table-hover table-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Usuário</th>
+                            <th>Perfil</th>
+                            <th>Livro Pendente</th>
+                            <th>Prazo Expirado em</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for emp in dados.atrasados %}
+                        <tr>
+                            <td class="fw-bold">{{ emp.usuario.nome }}</td>
+                            <td>{{ emp.usuario.perfil }}</td>
+                            <td>{{ emp.livro.titulo }}</td>
+                            <td class="text-danger fw-bold">{{ emp.data_devolucao_prevista.strftime('%d/%m/%Y') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-success py-3">🎉 Excelente! Nenhum usuário em atraso
+                                no momento.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

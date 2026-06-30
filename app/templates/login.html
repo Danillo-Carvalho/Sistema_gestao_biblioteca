@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block conteudo %}
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-5">
+        <div class="card shadow border-0">
+            <div class="card-body p-5">
+                <h2 class="text-center fw-bold mb-4">Autenticação</h2>
+                <form method="POST" action="">
+                    {{ form.hidden_tag() }} <div class="mb-3">
+                        {{ form.email.label(class="form-label fw-semibold") }}
+                        {{ form.email(class="form-control", placeholder="usuario@universidade.com") }}
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.senha.label(class="form-label fw-semibold") }}
+                        {{ form.senha(class="form-control", placeholder="Sua senha secreta") }}
+                    </div>
+
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-dark btn-lg fw-bold") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

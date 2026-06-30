@@ -1,0 +1,51 @@
+create database if not exists bibliotech;
+use bibliotech;
+
+-- 1. Tabela de Usuários
+create table usuarios (
+id int auto_increment primary key,
+nome varchar(100) not null,
+email varchar(100) not null unique,
+senha varchar(255) not null, -- Guardará o hash criptografado (RF03),
+perfil enum('Administrador', 'Professor', 'Aluno') not null, -- Controle de perfil (RF01)
+data_cadastro timestamp default current_timestamp
+);
+
+-- 2. Tabela de livros
+create table livros(
+id int auto_increment primary key,
+isbn varchar(13) not null unique, -- Validação de isbn duplicado (RF05)
+titulo varchar(150) not null,
+autores varchar(200) not null,
+categoria varchar(100) not null,
+editora varchar(100) not null,
+ano int not null,
+quantidade_total int not null default 0,  -- Restrição para não aceitar valores negativos (RF05)
+constraint chk_quantidade_nao_negativa check (quantidade_total >= 0)
+);
+
+-- 3. Tabela de empréstimos (Tabela Relacional/ Associativo)
+create table emprestimos(
+id int auto_increment primary key,
+usuario_id int not null,
+livro_id int not null,
+data_emprestimo date not null,
+data_devolucao_prevista date not null,  -- Calculada via regra de negócio (RF07)
+data_devolucao_real date null, -- Nulo enquanto não for devolvido
+status enum('Ativo', 'Devolvido', 'Atrasado') default 'Ativo',
+foreign key (usuario_id) references usuarios(id) on delete cascade,
+foreign key (livro_id) references livros(id) on delete cascade
+);
+
+-- 4. Tabela de sugestão de aquisição (Exclusivo do Professor - RF13)
+create table sugestoes_aquisição (
+id int auto_increment primary key,
+professor_id int not null,
+titulo_sugerido varchar(150) not null,
+autor_sugerido varchar(150),
+data_solicitacao timestamp default current_timestamp,
+foreign key (professor_id) references usuarios(id) on delete cascade
+);
+
+
+

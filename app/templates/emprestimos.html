@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block conteudo %}
+<div class="row g-5">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm position-sticky" style="top: 20px;">
+            <div class="card-body p-4">
+                <h3 class="fw-bold mb-4">Registrar Saída</h3>
+                <form method="POST" action="">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.usuario_id.label(class="form-label small fw-semibold text-muted") }}
+                        {{ form.usuario_id(class="form-select form-select-sm") }}
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.livro_id.label(class="form-label small fw-semibold text-muted") }}
+                        {{ form.livro_id(class="form-select form-select-sm") }}
+                        <small class="text-muted d-block mt-1">Apenas livros com estoque disponível são
+                            listados.</small>
+                    </div>
+
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-dark btn-sm fw-bold") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="bg-white rounded shadow-sm p-4">
+            <h3 class="fw-bold mb-4">Histórico de Movimentações</h3>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="small text-muted text-uppercase">Beneficiário</th>
+                            <th class="small text-muted text-uppercase">Livro Solicitado</th>
+                            <th class="small text-muted text-uppercase">Data Empréstimo</th>
+                            <th class="small text-muted text-uppercase">Prazo Limite</th>
+                            <th class="small text-muted text-uppercase text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if emprestimos %}
+                        {% for emp in emprestimos %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold text-dark">{{ emp.usuario.nome }}</div>
+                                <small class="text-muted">{{ emp.usuario.perfil }}</small>
+                            </td>
+                            <td>
+                                <div class="text-truncate" style="max-width: 200px;">{{ emp.livro.titulo }}</div>
+                            </td>
+                            <td class="small text-secondary">{{ emp.data_emprestimo.strftime('%d/%m/%Y') }}</td>
+                            <td class="small text-secondary fw-semibold">{{
+                                emp.data_devolucao_prevista.strftime('%d/%m/%Y') }}</td>
+                            <td class="text-center">
+                                {% if emp.status == 'Ativo' %}
+                                <span class="badge bg-primary">Ativo</span>
+                                {% elif emp.status == 'Devolvido' %}
+                                <span class="badge bg-success">Devolvido</span>
+                                {% else %}
+                                <span class="badge bg-danger">Atrasado</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">Nenhum empréstimo registrado atualmente.
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
